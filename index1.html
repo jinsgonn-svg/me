@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>네온 아틀리에 · SPACE LAB — 홈 · 자기소개 · 게임 · about</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;700&family=Space+Grotesk:wght@500;700&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            accent: '#f05f40',
+            accentDark: '#d6492b',
+            obsidian: '#14151a',
+            panel: '#1d2028',
+            paper: '#f6f5f2'
+          },
+          fontFamily: {
+            sans: ['Noto Sans KR', 'Space Grotesk', 'sans-serif'],
+            serif: ['Merriweather', 'Noto Sans KR', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* 기본 초기화 및 가로 스크롤 방지 */
+    html, body {
+      overflow-x: hidden;
+      background-color: #f6f5f2;
+      color: #18191f;
+    }
+
+    /* Start Bootstrap 영감의 다크 히어로 + CSS 기하학/스타필드 배경 */
+    .space-hero {
+      position: relative;
+      min-height: calc(100vh - 4rem);
+      background:
+        radial-gradient(circle at 18% 24%, rgba(240, 95, 64, 0.22), transparent 42%),
+        radial-gradient(circle at 82% 72%, rgba(92, 198, 255, 0.14), transparent 46%),
+        linear-gradient(160deg, #121318 0%, #191c24 52%, #0e1015 100%);
+      overflow: hidden;
+    }
+
+    .space-grid {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(circle at center, rgba(0,0,0,0.85) 25%, transparent 82%);
+    }
+
+    .space-stars {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(1.5px 1.5px at 12% 18%, rgba(255,255,255,0.75), transparent),
+        radial-gradient(2px 2px at 28% 64%, rgba(240,95,64,0.85), transparent),
+        radial-gradient(1.5px 1.5px at 47% 29%, rgba(255,255,255,0.6), transparent),
+        radial-gradient(2px 2px at 66% 16%, rgba(125,211,252,0.75), transparent),
+        radial-gradient(1.5px 1.5px at 78% 58%, rgba(255,255,255,0.7), transparent),
+        radial-gradient(2px 2px at 89% 32%, rgba(240,95,64,0.65), transparent),
+        radial-gradient(1.5px 1.5px at 36% 84%, rgba(255,255,255,0.55), transparent),
+        radial-gradient(1.5px 1.5px at 92% 82%, rgba(255,255,255,0.6), transparent);
+      animation: twinkle 6s ease-in-out infinite alternate;
+    }
+
+    .space-orbit {
+      position: absolute;
+      width: min(72vw, 680px);
+      aspect-ratio: 1 / 1;
+      border-radius: 9999px;
+      border: 1px dashed rgba(240, 95, 64, 0.24);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.7; transform: scale(1); }
+      100% { opacity: 1; transform: scale(1.03); }
+    }
+
+    /* 얇은 수평 구분선 */
+    .hero-divider {
+      width: 58px;
+      height: 3px;
+      background-color: #f05f40;
+      border-radius: 9999px;
+      margin: 1.35rem auto;
+    }
+
+    /* 페이지 전환 */
+    .page-section {
+      display: none;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .page-section.is-active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 활성 네비게이션 링크 */
+    .nav-link.is-active {
+      color: #f05f40 !important;
+      position: relative;
+    }
+    .nav-link.is-active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -6px;
+      height: 2px;
+      background-color: #f05f40;
+      border-radius: 9999px;
+    }
+
+    /* 캔버스 스타일 */
+    .arcade-canvas {
+      display: block;
+      width: 100%;
+      touch-action: none;
+      background: radial-gradient(circle at 50% 20%, #1d2233 0%, #0d0f16 78%);
+    }
+
+    /* 토스트 알림 */
+    .toast-enter {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+  <!-- 상단 네비게이션 -->
+  <header class="fixed top-0 inset-x-0 z-50 bg-[#121318]/90 backdrop-blur-md border-b border-white/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="#home" data-route="home" class="text-white font-bold tracking-wider text-sm sm:text-base flex items-center gap-2 whitespace-nowrap hover:text-accent transition-colors">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-accent shadow-[0_0_10px_#f05f40]"></span>
+        <span>네온 아틀리에 · SPACE LAB</span>
+      </a>
+
+      <nav aria-label="메인 내비게이션" class="flex items-center gap-3 sm:gap-7 text-sm font-medium">
+        <a href="#home" data-route="home" class="nav-link text-white/85 hover:text-accent transition-colors py-1">홈</a>
+        <a href="#intro" data-route="intro" class="nav-link text-white/85 hover:text-accent transition-colors py-1">자기소개</a>
+        <a href="#game" data-route="game" class="nav-link text-white/85 hover:text-accent transition-colors py-1">게임</a>
+        <a href="#about" data-route="about" class="nav-link text-white/85 hover:text-accent transition-colors py-1">about</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 메인 콘텐츠 -->
+  <main class="flex-1 pt-16">
+    <!-- 1. 홈 (#home) -->
+    <section id="page-home" class="page-section" aria-label="홈">
+      <div class="space-hero flex items-center justify-center px-4 sm:px-8 py-20 text-center text-white">
+        <div class="space-grid"></div>
+        <div class="space-stars"></div>
+        <div class="space-orbit"></div>
+
+        <div class="relative z-10 max-w-3xl mx-auto">
+          <p class="text-xs sm:text-sm uppercase tracking-[0.26em] text-accent font-semibold mb-4">
+            SPACE LAB · RETRO INDIE STUDIO
+          </p>
+          <h1 class="font-serif text-3xl sm:text-5xl md:text-6xl font-bold leading-tight tracking-tight">
+            궤도 위의 작은 실험실,<br class="hidden sm:inline" /> 네온 아틀리에에 오신 걸 환영합니다
+          </h1>
+          <div class="hero-divider"></div>
+          <p class="text-sm sm:text-lg text-white/80 max-w-2xl mx-auto leading-relaxed mb-9">
+            인디 크리에이터의 작업 노트, 네온 운석 회피 &amp; 별 수집 미니게임, 그리고 스튜디오 FAQ까지
+            한 파일 안에서 가볍게 둘러보세요.
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <a
+              href="#intro"
+              data-route="intro"
+              class="inline-flex items-center justify-center px-8 py-3.5 rounded-full bg-accent hover:bg-accentDark text-white font-semibold text-sm sm:text-base shadow-lg shadow-accent/30 transition-all"
+            >
+              탐험 시작하기
+            </a>
+            <a
+              href="#game"
+              data-route="game"
+              class="inline-flex items-center justify-center px-6 py-3.5 rounded-full border border-white/30 text-white/95 hover:bg-white/10 font-medium text-sm sm:text-base transition-colors"
+            >
+              네온 게임 플레이
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 자기소개 (#intro) -->
+    <section id="page-intro" class="page-section" aria-label="자기소개">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-14 space-y-10">
+        <!-- 크리에이터 프로필 배너 -->
+        <div class="bg-obsidian text-white rounded-3xl p-6 sm:p-10 border border-white/10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div class="space-y-3 max-w-2xl">
+            <span class="inline-block text-xs font-bold uppercase tracking-widest text-accent">Indie Creator Profile</span>
+            <h1 class="font-serif text-2xl sm:text-4xl font-bold">안녕하세요, 우주선 창가에서 픽셀과 코드를 만지는 <span class="text-accent">노바(NOVA)</span>입니다.</h1>
+            <p class="text-sm sm:text-base text-white/75 leading-relaxed">
+              복잡한 프레임워크 없이도 경쾌하게 움직이는 웹 실험, 레트로 퓨처리즘 UI, 그리고 짧은 쉬어가는 게임을 만듭니다.
+            </p>
+          </div>
+          <div class="shrink-0 w-24 h-24 rounded-2xl bg-panel border border-accent/60 flex flex-col items-center justify-center text-center shadow-inner">
+            <span class="text-accent font-bold text-2xl leading-none">04</span>
+            <span class="text-[11px] text-white/70 mt-1">PAGES</span>
+          </div>
+        </div>
+
+        <!-- 카테고리 필터 칩 -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="font-serif text-xl sm:text-2xl font-bold text-obsidian">작업 &amp; 관심사 카드</h2>
+            <p class="text-sm text-neutral-600">칩을 눌러 분야별로 카드를 걸러보세요.</p>
+          </div>
+          <div id="categoryChips" class="flex flex-wrap gap-2" role="group" aria-label="카테고리 필터">
+            <button type="button" data-cat="전체" class="chip-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-accent text-white">전체</button>
+            <button type="button" data-cat="개발" class="chip-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white border border-neutral-300 text-neutral-700 hover:border-accent">개발</button>
+            <button type="button" data-cat="디자인" class="chip-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white border border-neutral-300 text-neutral-700 hover:border-accent">디자인</button>
+            <button type="button" data-cat="취미" class="chip-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white border border-neutral-300 text-neutral-700 hover:border-accent">취미</button>
+          </div>
+        </div>
+
+        <!-- 필터링 카드 그리드 -->
+        <div id="profileCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+    </section>
+
+    <!-- 3. 게임 (#game) -->
+    <section id="page-game" class="page-section" aria-label="게임">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 py-12">
+        <div class="text-center mb-6">
+          <p class="text-xs font-bold uppercase tracking-[0.22em] text-accent">Arcade Mini-Game</p>
+          <h1 class="font-serif text-2xl sm:text-3xl font-bold text-obsidian mt-1">네온 운석 회피 &amp; 별 수집</h1>
+          <p class="text-sm text-neutral-600 mt-1">
+            빛나는 별(+15점)을 모으고 붉은 운석을 피하세요. 방향키 / WASD 또는 화면 터치·드래그로 조작합니다.
+          </p>
+        </div>
+
+        <!-- HUD & 버튼 -->
+        <div class="bg-white rounded-2xl border border-neutral-200 p-4 mb-4 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+          <div class="flex items-center gap-6">
+            <div>
+              <span class="text-xs text-neutral-500 block">점수</span>
+              <strong id="hudScore" class="text-2xl font-bold text-obsidian">0</strong>
+            </div>
+            <div>
+              <span class="text-xs text-neutral-500 block">최고 기록</span>
+              <strong id="hudBest" class="text-2xl font-bold text-accent">0</strong>
+            </div>
+            <div>
+              <span class="text-xs text-neutral-500 block">실드</span>
+              <strong id="hudLives" class="text-2xl font-bold text-obsidian">3</strong>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnStart" class="px-4 py-2 rounded-xl bg-accent hover:bg-accentDark text-white text-sm font-semibold transition-colors">시작</button>
+            <button type="button" id="btnPause" class="px-4 py-2 rounded-xl bg-neutral-200 hover:bg-neutral-300 text-obsidian text-sm font-semibold transition-colors">일시정지</button>
+            <button type="button" id="btnRestart" class="px-4 py-2 rounded-xl border border-neutral-300 hover:bg-neutral-100 text-obsidian text-sm font-semibold transition-colors">재시작</button>
+          </div>
+        </div>
+
+        <!-- 캔버스 영역 -->
+        <div class="relative rounded-2xl overflow-hidden border border-obsidian/20 shadow-lg bg-[#0d0f16]">
+          <canvas id="spaceCanvas" class="arcade-canvas" aria-label="네온 운석 회피 및 별 수집 게임"></canvas>
+          <div id="gameBanner" class="absolute inset-0 bg-black/70 flex flex-col items-center justify-center text-center text-white p-6">
+            <p id="bannerTitle" class="font-serif text-2xl sm:text-3xl font-bold mb-2">궤도 출격 준비 완료</p>
+            <p id="bannerDesc" class="text-sm text-white/80 max-w-md mb-5">
+              시작 버튼을 누르거나 방향키·WASD·터치 드래그로 우주선을 움직여 보세요.
+            </p>
+            <button type="button" id="bannerStartBtn" class="px-7 py-3 rounded-full bg-accent hover:bg-accentDark text-white font-semibold text-sm shadow-lg">
+              출격하기
+            </button>
+          </div>
+        </div>
+
+        <!-- 모바일 터치 보조 패드 -->
+        <div class="mt-4 flex sm:hidden items-center justify-center gap-4">
+          <button type="button" id="touchLeft" class="flex-1 py-3.5 rounded-2xl bg-obsidian text-white font-bold active:bg-accent">← 왼쪽</button>
+          <button type="button" id="touchRight" class="flex-1 py-3.5 rounded-2xl bg-obsidian text-white font-bold active:bg-accent">오른쪽 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. about (#about) -->
+    <section id="page-about" class="page-section" aria-label="about">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-14 space-y-10">
+        <!-- 개요 & 스택 배지 -->
+        <div class="bg-white rounded-3xl border border-neutral-200 p-6 sm:p-8 shadow-sm space-y-5">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-widest text-accent">About SPACE LAB</p>
+            <h1 class="font-serif text-2xl sm:text-3xl font-bold text-obsidian mt-1">사이트 개요 및 기술 스택</h1>
+          </div>
+          <p class="text-sm sm:text-base text-neutral-600 leading-relaxed">
+            네온 아틀리에(SPACE LAB)는 빌드 도구 없이도 브라우저에서 즉시 실행되는 단일 파일 한국어 랜딩 앱입니다.
+            어두운 히어로와 버트 오렌지 포인트 컬러, 해시 기반 4페이지 전환, Canvas 미니게임, 그리고 FAQ 아코디언을 담았습니다.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-obsidian text-white">HTML5 Semantic</span>
+            <span class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-accent/15 text-accentDark">Tailwind CSS</span>
+            <span class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-neutral-100 text-neutral-800">Vanilla Hash Router</span>
+            <span class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-neutral-100 text-neutral-800">Canvas 2D Engine</span>
+            <span class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-neutral-100 text-neutral-800">localStorage Score</span>
+          </div>
+        </div>
+
+        <!-- FAQ 아코디언 -->
+        <div class="bg-white rounded-3xl border border-neutral-200 p-6 sm:p-8 shadow-sm">
+          <h2 class="font-serif text-xl sm:text-2xl font-bold text-obsidian mb-5">자주 묻는 질문 (FAQ)</h2>
+          <div id="faqList" class="divide-y divide-neutral-200"></div>
+        </div>
+
+        <!-- 문의 폼 -->
+        <div class="bg-white rounded-3xl border border-neutral-200 p-6 sm:p-8 shadow-sm">
+          <h2 class="font-serif text-xl sm:text-2xl font-bold text-obsidian mb-1">메시지 보내기</h2>
+          <p class="text-sm text-neutral-600 mb-6">프로젝트 문의나 아이디어 제안을 남겨 주세요.</p>
+
+          <form id="labForm" class="space-y-4" novalidate>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="senderName" class="block text-sm font-medium text-obsidian mb-1">이름 *</label>
+                <input id="senderName" type="text" required placeholder="김하늘" class="w-full px-4 py-2.5 rounded-xl border border-neutral-300 focus:outline-none focus:border-accent text-sm" />
+                <p id="errName" class="text-xs text-red-600 mt-1 hidden"></p>
+              </div>
+              <div>
+                <label for="senderEmail" class="block text-sm font-medium text-obsidian mb-1">이메일 *</label>
+                <input id="senderEmail" type="email" required placeholder="nova@spacelab.kr" class="w-full px-4 py-2.5 rounded-xl border border-neutral-300 focus:outline-none focus:border-accent text-sm" />
+                <p id="errEmail" class="text-xs text-red-600 mt-1 hidden"></p>
+              </div>
+            </div>
+            <div>
+              <label for="senderMsg" class="block text-sm font-medium text-obsidian mb-1">메시지 *</label>
+              <textarea id="senderMsg" rows="4" required placeholder="전하고 싶은 내용을 적어 주세요." class="w-full px-4 py-2.5 rounded-xl border border-neutral-300 focus:outline-none focus:border-accent text-sm"></textarea>
+              <p id="errMsg" class="text-xs text-red-600 mt-1 hidden"></p>
+            </div>
+            <button type="submit" class="px-7 py-3 rounded-full bg-accent hover:bg-accentDark text-white font-semibold text-sm transition-colors">
+              전송하기
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 토스트 피드백 -->
+  <div
+    id="toastBox"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-2xl bg-obsidian text-white text-sm font-medium border border-accent/60 shadow-xl opacity-0 translate-y-3 pointer-events-none transition-all duration-300"
+  ></div>
+
+  <!-- 푸터 -->
+  <footer class="bg-obsidian text-white/70 text-xs sm:text-sm py-6 px-4 border-t border-white/10">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>네온 아틀리에 · SPACE LAB</span>
+      <span>#home · #intro · #game · #about</span>
+    </div>
+  </footer>
+
+  <script>
+    // ---------------------------------------------------------
+    // 공통 토스트 헬퍼
+    // ---------------------------------------------------------
+    let toastTimer = null;
+    function showToast(message) {
+      const box = document.getElementById('toastBox');
+      box.textContent = message;
+      box.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
+      box.classList.add('toast-enter');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove('toast-enter');
+        box.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
+      }, 2800);
+    }
+
+    // ---------------------------------------------------------
+    // 1. 해시 라우팅 (#home, #intro, #game, #about)
+    // ---------------------------------------------------------
+    const ROUTES = ['home', 'intro', 'game', 'about'];
+
+    function readRoute() {
+      const hash = (window.location.hash || '#home').replace(/^#/, '').toLowerCase();
+      return ROUTES.includes(hash) ? hash : 'home';
+    }
+
+    function applyRoute(route) {
+      const current = ROUTES.includes(route) ? route : 'home';
+
+      document.querySelectorAll('.page-section').forEach((sec) => {
+        sec.classList.toggle('is-active', sec.id === `page-${current}`);
+      });
+
+      document.querySelectorAll('.nav-link').forEach((link) => {
+        const active = link.dataset.route === current;
+        link.classList.toggle('is-active', active);
+        link.setAttribute('aria-current', active ? 'page' : 'false');
+      });
+
+      if (current === 'game') {
+        resizeSpaceCanvas();
+      }
+    }
+
+    document.querySelectorAll('[data-route]').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        const target = el.dataset.route;
+        if (!ROUTES.includes(target)) return;
+        e.preventDefault();
+        if (window.location.hash !== `#${target}`) {
+          window.location.hash = `#${target}`;
+        }
+        applyRoute(target);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    window.addEventListener('hashchange', () => applyRoute(readRoute()));
+
+    // ---------------------------------------------------------
+    // 2. 자기소개: 카테고리 필터 칩 & 카드
+    // ---------------------------------------------------------
+    const cardsData = [
+      { cat: '개발', title: '무상태 해시 라우터', desc: '새로고침 없이 4개 화면을 전환하는 경량 라우팅 로직.' },
+      { cat: '개발', title: 'Canvas 60fps 엔진', desc: 'DPR 대응 리사이즈와 충돌 판정을 갖춘 미니게임 루프.' },
+      { cat: '디자인', title: '레트로 퓨처리즘 그리드', desc: '어두운 궤도 배경과 #f05f40 포인트 컬러의 대비 설계.' },
+      { cat: '디자인', title: '타이포그래피 위계', desc: '세리프 헤드라인과 한글 산세리프 본문의 가독성 조합.' },
+      { cat: '취미', title: '야간 궤도 관측', desc: '별자리 지도 앱을 켜고 옥상에서 행성 위치를 기록.' },
+      { cat: '취미', title: '신시사이저 스케치', desc: '주말마다 짧은 아르페지오 루프를 만들어 저장.' }
+    ];
+
+    function renderCards(category) {
+      const container = document.getElementById('profileCards');
+      const items = category === '전체' ? cardsData : cardsData.filter((c) => c.cat === category);
+      container.innerHTML = items
+        .map(
+          (item) => `
+            <article class="bg-white rounded-2xl border border-neutral-200 p-5 shadow-sm hover:border-accent transition-colors">
+              <span class="inline-block text-xs font-bold px-2.5 py-1 rounded-full bg-accent/10 text-accentDark mb-3">${item.cat}</span>
+              <h3 class="font-serif text-lg font-bold text-obsidian mb-1.5">${item.title}</h3>
+              <p class="text-sm text-neutral-600 leading-relaxed">${item.desc}</p>
+            </article>
+          `
+        )
+        .join('');
+    }
+
+    document.querySelectorAll('.chip-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.chip-btn').forEach((b) => {
+          b.className = 'chip-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white border border-neutral-300 text-neutral-700 hover:border-accent';
+        });
+        btn.className = 'chip-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-accent text-white';
+        renderCards(btn.dataset.cat);
+      });
+    });
+
+    // ---------------------------------------------------------
+    // 3. 게임: 네온 운석 회피 & 별 수집 (HTML5 Canvas)
+    // ---------------------------------------------------------
+    const SCORE_KEY = 'space_lab_neon_best_v1';
+    const canvas = document.getElementById('spaceCanvas');
+    const ctx = canvas.getContext('2d');
+    const hudScore = document.getElementById('hudScore');
+    const hudBest = document.getElementById('hudBest');
+    const hudLives = document.getElementById('hudLives');
+    const banner = document.getElementById('gameBanner');
+    const bannerTitle = document.getElementById('bannerTitle');
+    const bannerDesc = document.getElementById('bannerDesc');
+
+    let highScore = 0;
+    try {
+      highScore = Number(localStorage.getItem(SCORE_KEY) || 0) || 0;
+    } catch (_) {
+      highScore = 0;
+    }
+    hudBest.textContent = String(highScore);
+
+    const state = {
+      running: false,
+      paused: false,
+      score: 0,
+      lives: 3,
+      width: 760,
+      height: 430,
+      ship: { x: 380, y: 378, r: 20, speed: 460 },
+      entities: [],
+      spawnAccum: 0,
+      input: { left: false, right: false },
+      dragging: false,
+      lastTs: 0
+    };
+
+    function resizeSpaceCanvas() {
+      const parent = canvas.parentElement;
+      if (!parent) return;
+      const w = Math.max(300, Math.floor(parent.getBoundingClientRect().width));
+      const h = Math.max(290, Math.min(450, Math.round(w * 0.56)));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      canvas.style.height = `${h}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      state.width = w;
+      state.height = h;
+      state.ship.y = h - 46;
+      state.ship.x = Math.min(Math.max(state.ship.x, 30), w - 30);
+    }
+
+    function updateHud() {
+      hudScore.textContent = String(state.score);
+      hudLives.textContent = String(state.lives);
+    }
+
+    function saveHighScore(val) {
+      if (val > highScore) {
+        highScore = val;
+        hudBest.textContent = String(highScore);
+        try {
+          localStorage.setItem(SCORE_KEY, String(highScore));
+        } catch (_) {
+          // 스토리지 접근 불가 시 무시
+        }
+      }
+    }
+
+    function resetSpaceGame(startNow) {
+      state.score = 0;
+      state.lives = 3;
+      state.entities = [];
+      state.spawnAccum = 0;
+      state.paused = false;
+      state.ship.x = state.width / 2;
+      updateHud();
+
+      if (startNow) {
+        state.running = true;
+        banner.classList.add('hidden');
+      } else {
+        state.running = false;
+        bannerTitle.textContent = '궤도 출격 준비 완료';
+        bannerDesc.textContent = '시작 버튼을 누르거나 방향키·WASD·터치 드래그로 우주선을 움직여 보세요.';
+        banner.classList.remove('hidden');
+      }
+    }
+
+    function spawnEntity() {
+      const isMeteor = Math.random() < 0.55;
+      const speedFactor = 1 + Math.min(state.score / 300, 1.4);
+      state.entities.push({
+        x: 24 + Math.random() * Math.max(40, state.width - 48),
+        y: -22,
+        r: isMeteor ? 15 + Math.random() * 6 : 11,
+        vy: (isMeteor ? 170 : 145) * speedFactor + Math.random() * 60,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 3.2,
+        type: isMeteor ? 'meteor' : 'star'
+      });
+    }
+
+    function stepGame(dt) {
+      if (!state.running || state.paused) return;
+
+      const ship = state.ship;
+      if (state.input.left) ship.x -= ship.speed * dt;
+      if (state.input.right) ship.x += ship.speed * dt;
+      ship.x = Math.min(Math.max(ship.x, ship.r + 10), state.width - ship.r - 10);
+
+      state.spawnAccum += dt;
+      const interval = Math.max(0.32, 0.72 - state.score * 0.0014);
+      if (state.spawnAccum >= interval) {
+        state.spawnAccum = 0;
+        spawnEntity();
+      }
+
+      for (let i = state.entities.length - 1; i >= 0; i--) {
+        const ent = state.entities[i];
+        ent.y += ent.vy * dt;
+        ent.rot += ent.vRot * dt;
+
+        const dx = ent.x - ship.x;
+        const dy = ent.y - ship.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < ent.r + ship.r * 0.85) {
+          if (ent.type === 'star') {
+            state.score += 15;
+            saveHighScore(state.score);
+          } else {
+            state.lives -= 1;
+          }
+          updateHud();
+          state.entities.splice(i, 1);
+
+          if (state.lives <= 0) {
+            state.running = false;
+            bannerTitle.textContent = '미션 종료';
+            bannerDesc.textContent = `최종 점수 ${state.score}점 · 최고 기록 ${highScore}점`;
+            banner.classList.remove('hidden');
+            return;
+          }
+          continue;
+        }
+
+        if (ent.y - ent.r > state.height + 28) {
+          state.entities.splice(i, 1);
+        }
+      }
+    }
+
+    function renderGame() {
+      const { width, height, ship, entities } = state;
+      ctx.clearRect(0, 0, width, height);
+
+      // 네온 격자선
+      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < width; x += 48) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, height);
+        ctx.stroke();
+      }
+
+      // 별 & 운석
+      entities.forEach((ent) => {
+        ctx.save();
+        ctx.translate(ent.x, ent.y);
+        ctx.rotate(ent.rot);
+
+        if (ent.type === 'star') {
+          ctx.fillStyle = '#7dd3fc';
+          ctx.beginPath();
+          for (let k = 0; k < 5; k++) {
+            const a1 = (k * Math.PI * 2) / 5 - Math.PI / 2;
+            const a2 = a1 + Math.PI / 5;
+            ctx.lineTo(Math.cos(a1) * ent.r, Math.sin(a1) * ent.r);
+            ctx.lineTo(Math.cos(a2) * (ent.r * 0.45), Math.sin(a2) * (ent.r * 0.45));
+          }
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          ctx.strokeStyle = '#f05f40';
+          ctx.fillStyle = 'rgba(240, 95, 64, 0.22)';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(0, 0, ent.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+      });
+
+      // 우주선
+      ctx.save();
+      ctx.translate(ship.x, ship.y);
+      ctx.fillStyle = '#f05f40';
+      ctx.beginPath();
+      ctx.moveTo(0, -ship.r - 4);
+      ctx.lineTo(ship.r, ship.r);
+      ctx.lineTo(0, ship.r * 0.45);
+      ctx.lineTo(-ship.r, ship.r);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function loop(ts) {
+      if (!state.lastTs) state.lastTs = ts;
+      const dt = Math.min((ts - state.lastTs) / 1000, 0.05);
+      state.lastTs = ts;
+      stepGame(dt);
+      renderGame();
+      requestAnimationFrame(loop);
+    }
+
+    document.getElementById('btnStart').addEventListener('click', () => {
+      if (!state.running) resetSpaceGame(true);
+      state.paused = false;
+      banner.classList.add('hidden');
+    });
+    document.getElementById('bannerStartBtn').addEventListener('click', () => resetSpaceGame(true));
+    document.getElementById('btnPause').addEventListener('click', () => {
+      if (!state.running) return;
+      state.paused = !state.paused;
+      if (state.paused) {
+        bannerTitle.textContent = '일시정지';
+        bannerDesc.textContent = '시작 버튼을 눌러 계속 진행하세요.';
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    });
+    document.getElementById('btnRestart').addEventListener('click', () => resetSpaceGame(true));
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') state.input.left = true;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') state.input.right = true;
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') state.input.left = false;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') state.input.right = false;
+    });
+
+    const touchLeft = document.getElementById('touchLeft');
+    const touchRight = document.getElementById('touchRight');
+    touchLeft.addEventListener('pointerdown', () => (state.input.left = true));
+    touchLeft.addEventListener('pointerup', () => (state.input.left = false));
+    touchLeft.addEventListener('pointerleave', () => (state.input.left = false));
+    touchRight.addEventListener('pointerdown', () => (state.input.right = true));
+    touchRight.addEventListener('pointerup', () => (state.input.right = false));
+    touchRight.addEventListener('pointerleave', () => (state.input.right = false));
+
+    function setShipFromPointer(clientX) {
+      const rect = canvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      state.ship.x = Math.min(Math.max(x, state.ship.r + 10), state.width - state.ship.r - 10);
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      state.dragging = true;
+      setShipFromPointer(e.clientX);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!state.dragging) return;
+      setShipFromPointer(e.clientX);
+    });
+    window.addEventListener('pointerup', () => {
+      state.dragging = false;
+    });
+
+    window.addEventListener('resize', resizeSpaceCanvas);
+
+    // ---------------------------------------------------------
+    // 4. about: FAQ 아코디언 & 문의 폼
+    // ---------------------------------------------------------
+    const faqs = [
+      {
+        q: '별도 설치나 빌드 과정이 필요한가요?',
+        a: '아니요. index.html 한 파일만 열면 해시 라우팅, 필터, Canvas 게임, 폼 검증이 모두 작동합니다.'
+      },
+      {
+        q: '게임 최고 기록은 어디에 저장되나요?',
+        a: '브라우저의 localStorage에 저장되며, 서버로 전송되지 않습니다.'
+      },
+      {
+        q: '모바일에서도 게임을 플레이할 수 있나요?',
+        a: '네. 캔버스 드래그와 하단 좌/우 터치 버튼을 모두 지원합니다.'
+      }
+    ];
+
+    const faqList = document.getElementById('faqList');
+    faqList.innerHTML = faqs
+      .map(
+        (item, idx) => `
+          <div class="py-3.5">
+            <button
+              type="button"
+              class="faq-toggle w-full flex items-center justify-between text-left gap-4 font-semibold text-obsidian hover:text-accent transition-colors"
+              aria-expanded="false"
+              aria-controls="faq-panel-${idx}"
+            >
+              <span>${item.q}</span>
+              <span class="faq-icon text-accent text-lg leading-none">+</span>
+            </button>
+            <div id="faq-panel-${idx}" class="hidden pt-2 text-sm text-neutral-600 leading-relaxed">
+              ${item.a}
+            </div>
+          </div>
+        `
+      )
+      .join('');
+
+    faqList.querySelectorAll('.faq-toggle').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const panel = document.getElementById(btn.getAttribute('aria-controls'));
+        const expanded = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', String(!expanded));
+        panel.classList.toggle('hidden', expanded);
+        btn.querySelector('.faq-icon').textContent = expanded ? '+' : '−';
+      });
+    });
+
+    document.getElementById('labForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nameEl = document.getElementById('senderName');
+      const emailEl = document.getElementById('senderEmail');
+      const msgEl = document.getElementById('senderMsg');
+      const errName = document.getElementById('errName');
+      const errEmail = document.getElementById('errEmail');
+      const errMsg = document.getElementById('errMsg');
+
+      [errName, errEmail, errMsg].forEach((el) => {
+        el.textContent = '';
+        el.classList.add('hidden');
+      });
+
+      let ok = true;
+      if (!nameEl.value.trim()) {
+        errName.textContent = '이름을 입력해 주세요.';
+        errName.classList.remove('hidden');
+        ok = false;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailEl.value.trim())) {
+        errEmail.textContent = '유효한 이메일 주소를 입력해 주세요.';
+        errEmail.classList.remove('hidden');
+        ok = false;
+      }
+      if (msgEl.value.trim().length < 4) {
+        errMsg.textContent = '메시지를 4자 이상 입력해 주세요.';
+        errMsg.classList.remove('hidden');
+        ok = false;
+      }
+      if (!ok) return;
+
+      showToast(`${nameEl.value.trim()}님의 메시지가 접수되었습니다.`);
+      e.target.reset();
+    });
+
+    // 초기화
+    renderCards('전체');
+    resizeSpaceCanvas();
+    applyRoute(readRoute());
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
